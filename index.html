@@ -188,22 +188,90 @@
       .hero { grid-template-columns: 1.05fr 1fr; padding-top: var(--s-7); }
     }
 
-    .hero h1 {
+    /* Rotating headlines: slides share one grid cell so the block keeps the
+       height of the tallest one and nothing below jumps. */
+    .slides { display: grid; margin-bottom: var(--s-4); }
+    .slide {
+      grid-area: 1 / 1;
+      align-self: end;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 1.2s ease, transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .slide.is-active { opacity: 1; transform: translateY(0); }
+
+    .slide-title {
       font-family: var(--display);
       font-weight: 400;
       font-size: clamp(2.5rem, 6vw, 4.5rem);
       line-height: 1.06;
       letter-spacing: -0.03em;
       margin: 0 0 var(--s-3);
-      max-width: 14ch;
+      max-width: 15ch;
+      text-wrap: balance;
     }
+    /* Sized so the short and long headlines take up similar height */
+    .slide-title.is-short { font-size: clamp(3rem, 7.5vw, 5.5rem); }
+    .slide-title.is-medium { font-size: clamp(2.75rem, 6.5vw, 4.75rem); }
+    .slide-title.is-long  { font-size: clamp(2.1rem, 4.2vw, 3.2rem); max-width: 20ch; line-height: 1.1; }
     .hero-sub {
       color: var(--slate);
       font-size: 1.15rem;
       max-width: 46ch;
-      margin: 0 0 var(--s-4);
+      margin: 0;
     }
     .hero-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+
+    .slides-controls {
+      display: flex;
+      align-items: center;
+      gap: var(--s-1);
+      margin-top: var(--s-3);
+    }
+    .slide-dot {
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: 0;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+    .slide-dot::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(26,34,56,0.25);
+      transition: transform 0.3s var(--spring);
+    }
+    .slide-dot:hover::before { background: var(--slate); }
+    .slide-dot:active::before { transform: scale(0.8); }
+    .slide-dot[aria-current="true"]::before { background: var(--teal); transform: scale(1.35); }
+
+    .slides-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-left: var(--s-1);
+      padding: 0.35rem 0.7rem;
+      background: transparent;
+      border: 0;
+      border-radius: 8px;
+      color: var(--slate);
+      font-family: var(--body);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .slides-toggle:hover { background: var(--paper); color: var(--ink); }
+    .slides-toggle:active { transform: scale(0.96); }
+    .slides-toggle svg { width: 14px; height: 14px; }
+    .slides-toggle .icon-play { display: none; }
+    .slides-toggle.is-paused .icon-pause { display: none; }
+    .slides-toggle.is-paused .icon-play { display: block; }
 
     /* Fingerspelled name */
     .spell {
@@ -236,19 +304,21 @@
     .spell-row li:nth-child(3) { animation-delay: 0.30s; }
     .spell-row li:nth-child(4) { animation-delay: 0.45s; }
 
+    /* The tile's shape comes only from its width; the drawing is pinned inside,
+       so each SVG's own proportions can't stretch the tile (Safari did). */
     .hand {
+      position: relative;
       width: 100%;
       aspect-ratio: 3 / 4;
       background: var(--marigold-soft);
       border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 12%;
+      overflow: hidden;
     }
     .hand img {
-      width: 100%;
-      height: 100%;
+      position: absolute;
+      inset: 12%;
+      width: 76%;
+      height: 76%;
       object-fit: contain;
       mix-blend-mode: multiply;
     }
@@ -490,12 +560,39 @@
   <main id="main-content">
 
     <div class="wrap hero">
-      <div>
-        <h1>Tech help and ASL lessons, from people who listen.</h1>
-        <p class="hero-sub">SiboSolutions sets up and fixes your computers, phones and home networks, and teaches American Sign Language to beginners and families.</p>
+      <div class="hero-copy">
+        <div class="slides" id="hero-slides">
+          <div class="slide is-active">
+            <h1 class="slide-title is-short">Connection, restored.</h1>
+            <p class="hero-sub">We fix the tech that keeps you connected, and teach the language that connects you to the Deaf people in your life.</p>
+          </div>
+          <div class="slide">
+            <p class="slide-title is-long">Some messages travel through wires. Others travel through hands.</p>
+            <p class="hero-sub">We look after both: the devices that connect you, and the language that brings you closer.</p>
+          </div>
+          <div class="slide">
+            <p class="slide-title is-medium">Every word gets through.</p>
+            <p class="hero-sub">Whether it travels over Wi-Fi or across a room in sign, we make sure your message lands.</p>
+          </div>
+          <div class="slide">
+            <p class="slide-title is-long">Some things need fixing. Some need understanding. We do both.</p>
+            <p class="hero-sub">Computers, phones and home networks set up and repaired, and American Sign Language taught with patience.</p>
+          </div>
+        </div>
         <div class="hero-actions">
           <a href="/tech-support" class="btn btn-teal">Get tech support</a>
           <a href="/asl" class="btn btn-marigold">Learn ASL</a>
+        </div>
+        <div class="slides-controls">
+          <button type="button" class="slide-dot" aria-label="Show headline 1" aria-current="true"></button>
+          <button type="button" class="slide-dot" aria-label="Show headline 2" aria-current="false"></button>
+          <button type="button" class="slide-dot" aria-label="Show headline 3" aria-current="false"></button>
+          <button type="button" class="slide-dot" aria-label="Show headline 4" aria-current="false"></button>
+          <button type="button" class="slides-toggle">
+            <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+            <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8V4z"/></svg>
+            <span class="slides-toggle-label">Pause headlines</span>
+          </button>
         </div>
       </div>
 
@@ -604,6 +701,58 @@
     </div>
   </footer>
 
+  <script>
+    /* Hero headline slideshow. Both slides stay in the accessibility tree,
+       so screen readers read them as plain text; only the visual crossfade rotates. */
+    (function () {
+      const root = document.getElementById('hero-slides');
+      if (!root) return;
+      const slides = Array.from(root.querySelectorAll('.slide'));
+      const dots = Array.from(document.querySelectorAll('.slide-dot'));
+      const toggle = document.querySelector('.slides-toggle');
+      const toggleLabel = toggle.querySelector('.slides-toggle-label');
+      const copy = root.closest('.hero-copy');
+      const INTERVAL_MS = 10000;
+
+      let index = 0;
+      let timer = null;
+      let playing = false;
+      let held = false; // paused while hovered or focused
+
+      function show(i) {
+        index = i;
+        slides.forEach((s, n) => s.classList.toggle('is-active', n === i));
+        dots.forEach((d, n) => d.setAttribute('aria-current', n === i ? 'true' : 'false'));
+      }
+
+      function sync() {
+        window.clearInterval(timer);
+        timer = null;
+        if (playing && !held) {
+          timer = window.setInterval(() => show((index + 1) % slides.length), INTERVAL_MS);
+        }
+      }
+
+      function setPlaying(next) {
+        playing = next;
+        toggle.classList.toggle('is-paused', !playing);
+        toggleLabel.textContent = playing ? 'Pause headlines' : 'Play headlines';
+        sync();
+      }
+
+      dots.forEach((d, n) => d.addEventListener('click', () => { show(n); sync(); }));
+      toggle.addEventListener('click', () => setPlaying(!playing));
+
+      copy.addEventListener('mouseenter', () => { held = true; sync(); });
+      copy.addEventListener('mouseleave', () => { held = false; sync(); });
+      copy.addEventListener('focusin', () => { held = true; sync(); });
+      copy.addEventListener('focusout', (e) => {
+        if (!copy.contains(e.relatedTarget)) { held = false; sync(); }
+      });
+
+      setPlaying(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    })();
+  </script>
   <script src="mobile-nav.js"></script>
 </body>
 </html>

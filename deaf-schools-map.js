@@ -108,13 +108,13 @@
       minZoom: 2,
     }).setView([25, 10], 2);
 
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
       attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ',
       maxZoom: 16,
     }).addTo(map);
 
     // Reference layer adds place labels and the country outline on top of the base.
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
       maxZoom: 16,
     }).addTo(map);
 
@@ -126,7 +126,7 @@
       .then((geojson) => {
         L.geoJSON(geojson, {
           style: {
-            color: '#9BABC9',
+            color: '#8A94A8',
             weight: 1,
             opacity: 0.55,
             fill: false,
@@ -144,7 +144,7 @@
     SCHOOLS.forEach((school) => {
       const region = school.state || school.country;
       const link = school.url
-        ? `<br><a href="${school.url}" target="_blank" rel="noopener">Visit website &rarr;</a>`
+        ? `<br><a href="${school.url}" target="_blank" rel="noopener">Visit website</a>`
         : `<br><em>No website available</em>`;
       L.marker([school.lat, school.lon], { icon })
         .addTo(map)

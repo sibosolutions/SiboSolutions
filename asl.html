@@ -3,30 +3,71 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ASL Learning &amp; Accessibility — SiboSolutions</title>
+  <title>ASL learning and accessibility — SiboSolutions</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     :root {
-      --c-bg:       #07091A;
-      --c-surface:  #0E1228;
-      --c-elevated: #151C38;
-      --c-float:    #1C2748;
-      --c-teal:     #00C9A7;
-      --c-teal-dim: #007D68;
-      --c-rose:     #E8507A;
-      --c-rose-dim: #9B2246;
-      --c-amber:    #F5A623;
-      --c-text:     #ECF0FF;
-      --c-muted:    #C3CEE6;
+      /* Palette */
+      --chalk:      #F1F4F2;  /* base */
+      --paper:      #FFFFFF;  /* elevated */
+      --ink:        #1A2238;  /* text + inverted panel */
+      --slate:      #4F5A70;  /* secondary text */
+      --teal:       #0B6E5F;  /* tech, links */
+      --teal-soft:  #D6EEE8;
+      --marigold:   #F2B33D;  /* ASL, highlights */
+      --marigold-soft: #FCEFD3;
+      --marigold-deep: #8A5A00; /* marigold text on light backgrounds */
+
+      /* Spacing scale (8px base) */
+      --s-1: 0.5rem;
+      --s-2: 1rem;
+      --s-3: 1.5rem;
+      --s-4: 2rem;
+      --s-5: 3rem;
+      --s-6: 4rem;
+      --s-7: 6rem;
+
+      /* Depth */
+      --shadow-elevated: 0 1px 2px rgba(26,34,56,0.06), 0 12px 32px -12px rgba(138,90,0,0.22);
+      --shadow-float:    0 2px 4px rgba(26,34,56,0.08), 0 24px 48px -16px rgba(26,34,56,0.35);
+
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --display: 'Young Serif', Georgia, serif;
+      --body: 'Atkinson Hyperlegible', system-ui, sans-serif;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
-
     html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: var(--body);
+      font-size: 1.0625rem;
+      line-height: 1.7;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 55% 45% at 90% 8%, rgba(242,179,61,0.22) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 40% at 0% 30%, rgba(11,110,95,0.08) 0%, transparent 70%),
+        var(--chalk);
+      overflow-x: hidden;
+    }
+
+    /* Grain */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    a { color: inherit; }
 
     .sr-only {
       position: absolute;
@@ -38,637 +79,483 @@
       border: 0;
     }
 
+    .wrap {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 var(--s-3);
+    }
+    @media (min-width: 768px) { .wrap { padding: 0 var(--s-4); } }
+
     .skip-link {
       position: absolute;
-      top: -100%;
-      left: 1rem;
+      top: var(--s-2);
+      left: var(--s-2);
       z-index: 1000;
-      background: var(--c-rose);
-      color: #07091A;
+      background: var(--ink);
+      color: var(--paper);
       font-weight: 700;
-      font-size: 0.85rem;
-      padding: 0.7rem 1.2rem;
-      border-radius: 8px;
+      padding: var(--s-1) var(--s-2);
+      border-radius: 6px;
       text-decoration: none;
-      transition: top 0.2s ease;
+      transform: translateY(-300%);
+      transition: transform 0.2s var(--spring);
     }
-    .skip-link:focus {
-      top: 1rem;
+    .skip-link:focus { transform: translateY(0); }
+
+    :focus-visible {
+      outline: 3px solid var(--teal);
+      outline-offset: 3px;
+      border-radius: 4px;
     }
 
-    body {
-      margin: 0;
-      font-family: 'Inter', sans-serif;
-      background: var(--c-bg);
-      color: var(--c-text);
-      line-height: 1.7;
-      overflow-x: hidden;
+    /* Inline text links */
+    .text-link {
+      color: var(--teal);
+      font-weight: 700;
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
     }
-
-    .font-display { font-family: 'Playfair Display', serif; }
-
-    /* ── Noise grain overlay ── */
-    body::after {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
-      pointer-events: none;
-      z-index: 9999;
-    }
-
-    /* ── Global radial gradient canvas ── */
-    .bg-canvas {
-      background:
-        radial-gradient(ellipse 80% 60% at 15% 10%, rgba(232,80,122,0.12) 0%, transparent 60%),
-        radial-gradient(ellipse 60% 50% at 85% 90%, rgba(232,80,122,0.10) 0%, transparent 55%),
-        radial-gradient(ellipse 90% 70% at 50% 50%, rgba(14,18,40,0.8) 0%, var(--c-bg) 100%);
-    }
+    .text-link:hover { color: var(--ink); text-decoration-thickness: 2px; }
+    .text-link:active { opacity: 0.7; }
 
     /* ── Nav ── */
     .site-nav {
-      position: fixed;
-      top: 0; left: 0; right: 0;
+      position: sticky;
+      top: 0;
       z-index: 500;
-      background: rgba(7,9,26,0.75);
-      backdrop-filter: blur(16px) saturate(180%);
-      border-bottom: 1px solid rgba(255,255,255,0.06);
+      background: rgba(241,244,242,0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(26,34,56,0.08);
     }
-
     .nav-inner {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 0 2rem;
       height: 68px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: var(--s-3);
     }
-
-    .logo-text {
-      font-family: 'Playfair Display', serif;
-      font-size: 1.5rem;
-      font-weight: 900;
-      letter-spacing: -0.02em;
-      background: linear-gradient(135deg, var(--c-teal) 0%, #7CF8E0 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
+    .logo {
+      font-family: var(--display);
+      font-size: 1.4rem;
       text-decoration: none;
+      color: var(--ink);
     }
-    .logo-text:focus-visible { outline: 2px solid var(--c-rose); outline-offset: 4px; border-radius: 3px; }
+    .logo:hover { color: var(--teal); }
 
-    .nav-links { display: flex; gap: 2.5rem; list-style: none; margin: 0; padding: 0; }
+    .nav-links {
+      display: flex;
+      gap: var(--s-3);
+      list-style: none;
+      margin: 0 0 0 auto;
+      padding: 0;
+    }
     .nav-links a {
-      color: var(--c-muted);
       text-decoration: none;
-      font-size: 0.875rem;
-      font-weight: 500;
-      letter-spacing: 0.02em;
-      transition: color 0.2s cubic-bezier(0.34,1.56,0.64,1);
-    }
-    .nav-links a:hover { color: var(--c-text); }
-    .nav-links a:focus-visible { outline: 2px solid var(--c-rose); outline-offset: 3px; border-radius: 3px; }
-
-    .nav-cta {
-      background: var(--c-rose);
-      color: #07091A;
+      color: var(--slate);
       font-weight: 700;
-      font-size: 0.8rem;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      padding: 0.55rem 1.4rem;
-      border-radius: 100px;
-      text-decoration: none;
-      transition: transform 0.18s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.18s ease;
-      box-shadow: 0 0 0 0 rgba(232,80,122,0.3);
+      font-size: 0.95rem;
     }
-    .nav-cta:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 24px rgba(232,80,122,0.35);
-    }
-    .nav-cta:focus-visible { outline: 2px solid var(--c-amber); outline-offset: 3px; }
-    .nav-cta:active { transform: translateY(0px); }
+    .nav-links a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; text-decoration-color: var(--marigold); }
+    .nav-links a:active { color: var(--teal); }
 
     .nav-toggle {
       display: none;
       align-items: center;
       justify-content: center;
-      width: 40px;
-      height: 40px;
+      width: 44px;
+      height: 44px;
       background: transparent;
-      border: 1px solid rgba(255,255,255,0.15);
+      border: 1px solid rgba(26,34,56,0.2);
       border-radius: 10px;
-      color: var(--c-text);
+      color: var(--ink);
       cursor: pointer;
-      transition: border-color 0.2s ease, background 0.2s ease;
     }
-    .nav-toggle:hover { border-color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.04); }
-    .nav-toggle:focus-visible { outline: 2px solid var(--c-rose); outline-offset: 3px; }
-    .nav-toggle:active { transform: translateY(0); }
+    .nav-toggle:hover { background: var(--paper); }
+    .nav-toggle:active { transform: scale(0.95); }
     .nav-toggle svg { width: 20px; height: 20px; display: block; }
     .nav-toggle .icon-close { display: none; }
     .nav-toggle[aria-expanded="true"] .icon-menu { display: none; }
     .nav-toggle[aria-expanded="true"] .icon-close { display: block; }
 
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--s-1);
+      font-family: var(--body);
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 0.85rem 1.6rem;
+      border-radius: 10px;
+      border: 0;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.22s var(--spring);
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(0) scale(0.98); }
+
+    .btn-teal { background: var(--teal); color: var(--paper); box-shadow: var(--shadow-elevated); }
+    .btn-marigold { background: var(--marigold); color: var(--ink); box-shadow: 0 1px 2px rgba(26,34,56,0.1), 0 12px 28px -12px rgba(242,179,61,0.6); }
+    .btn-line { color: var(--ink); border: 2px solid var(--ink); background: transparent; }
+    .btn-line:hover { background: var(--paper); }
+    .btn-small { padding: 0.5rem 1rem; font-size: 0.95rem; }
+
+    .nav-email { padding: 0.55rem 1.1rem; font-size: 0.95rem; }
+
     /* ── Hero ── */
     .hero {
-      min-height: 80vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 8rem 2rem 5rem;
-      position: relative;
-    }
-
-    .hero-eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      font-size: 0.75rem;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--c-rose);
-      background: rgba(232,80,122,0.08);
-      border: 1px solid rgba(232,80,122,0.2);
-      padding: 0.35rem 1rem;
-      border-radius: 100px;
-      margin-bottom: 2rem;
-    }
-
-    .hero-title {
-      font-family: 'Playfair Display', serif;
-      font-size: clamp(2.75rem, 7vw, 5.5rem);
-      font-weight: 900;
-      line-height: 1.05;
-      letter-spacing: -0.03em;
-      margin: 0 0 1.5rem;
-      max-width: 900px;
-    }
-
-    .hero-title .rose { color: var(--c-rose); }
-
-    .hero-sub {
-      font-size: clamp(1rem, 2.5vw, 1.2rem);
-      color: var(--c-muted);
-      max-width: 580px;
-      margin: 0 auto 3rem;
-      font-weight: 400;
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1rem;
-      justify-content: center;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--c-rose) 0%, #C43764 100%);
-      color: #07091A;
-      font-weight: 700;
-      font-size: 0.9rem;
-      padding: 0.9rem 2.2rem;
-      border-radius: 100px;
-      text-decoration: none;
-      border: none;
-      cursor: pointer;
-      transition: transform 0.22s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.22s ease;
-      box-shadow: 0 4px 20px rgba(232,80,122,0.3), 0 1px 4px rgba(0,0,0,0.4);
-    }
-    .btn-primary:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 8px 36px rgba(232,80,122,0.45), 0 2px 8px rgba(0,0,0,0.5);
-    }
-    .btn-primary:focus-visible { outline: 2px solid var(--c-amber); outline-offset: 4px; }
-    .btn-primary:active { transform: translateY(0); }
-
-    .btn-secondary {
-      background: transparent;
-      color: var(--c-text);
-      font-weight: 600;
-      font-size: 0.9rem;
-      padding: 0.9rem 2.2rem;
-      border-radius: 100px;
-      text-decoration: none;
-      border: 1px solid rgba(255,255,255,0.15);
-      cursor: pointer;
-      transition: transform 0.22s cubic-bezier(0.34,1.56,0.64,1), border-color 0.2s ease, background 0.2s ease;
-    }
-    .btn-secondary:hover {
-      transform: translateY(-3px);
-      border-color: rgba(255,255,255,0.35);
-      background: rgba(255,255,255,0.04);
-    }
-    .btn-secondary:focus-visible { outline: 2px solid var(--c-rose); outline-offset: 4px; }
-    .btn-secondary:active { transform: translateY(0); }
-
-    /* ── Section ── */
-    section {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 6rem 2rem;
-    }
-
-    .section-label {
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      margin-bottom: 1rem;
-    }
-
-    .section-title {
-      font-family: 'Playfair Display', serif;
-      font-size: clamp(2rem, 4vw, 3.2rem);
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      line-height: 1.15;
-      margin: 0 0 1.2rem;
-    }
-
-    .section-desc {
-      color: var(--c-muted);
-      font-size: 1.05rem;
-      max-width: 560px;
-      margin: 0 0 4rem;
-    }
-
-    .feature-list {
-      list-style: none;
-      padding: 0;
-      margin: 0 0 2.5rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.6rem;
-    }
-    .feature-list li {
-      display: flex;
-      align-items: flex-start;
-      gap: 0.65rem;
-      font-size: 0.9rem;
-      color: var(--c-text);
-      opacity: 0.85;
-    }
-    .feature-list li .dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      flex-shrink: 0;
-      margin-top: 0.55rem;
-      background: var(--c-rose);
-    }
-
-    .card-cta {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      font-weight: 600;
-      font-size: 0.875rem;
-      text-decoration: none;
-      border-radius: 100px;
-      padding: 0.7rem 1.5rem;
-      transition: transform 0.22s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.22s ease, opacity 0.2s ease;
-      background: rgba(232,80,122,0.12);
-      color: var(--c-rose);
-      border: 1px solid rgba(232,80,122,0.25);
-    }
-    .card-cta:hover {
-      background: rgba(232,80,122,0.22);
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(232,80,122,0.2);
-    }
-    .card-cta:focus-visible { outline: 2px solid var(--c-amber); outline-offset: 4px; }
-    .card-cta:active { transform: translateY(0); opacity: 0.8; }
-    .card-cta svg { width: 16px; height: 16px; transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1); }
-    .card-cta:hover svg { transform: translateX(3px); }
-
-    /* ── ASL Highlight ── */
-    .asl-section {
-      background: var(--c-surface);
-      border-top: 1px solid rgba(255,255,255,0.06);
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-      position: relative;
-      overflow: hidden;
-    }
-    .asl-section::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(ellipse 60% 80% at 90% 50%, rgba(232,80,122,0.08) 0%, transparent 65%);
-      pointer-events: none;
-    }
-
-    .asl-inner {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 6rem 2rem;
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 4rem;
+      gap: var(--s-6);
       align-items: center;
+      padding-top: var(--s-6);
+      padding-bottom: var(--s-6);
     }
+    @media (min-width: 900px) {
+      .hero { grid-template-columns: 1.2fr 1fr; padding-top: var(--s-7); }
+    }
+    .hero h1 {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: clamp(2.5rem, 6vw, 4.25rem);
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      margin: 0 0 var(--s-3);
+      max-width: 13ch;
+    }
+    .hero-sub {
+      color: var(--slate);
+      font-size: 1.15rem;
+      max-width: 46ch;
+      margin: 0 0 var(--s-4);
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 
-    .asl-content .section-label { color: var(--c-rose); }
-
-    /* ── Fingerspelling Carousel ── */
+    /* Fingerspelling carousel */
+    .fingerspell {
+      margin: 0;
+      background: var(--paper);
+      border-radius: 20px;
+      padding: var(--s-4);
+      box-shadow: var(--shadow-float);
+    }
+    @media (min-width: 900px) { .fingerspell { transform: rotate(-1.5deg); } }
     .fingerspell-carousel {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 1.5rem;
-      background: var(--c-elevated);
-      border: 1px solid rgba(232,80,122,0.2);
-      border-radius: 16px;
-      padding: 3rem 1.5rem;
-      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+      gap: var(--s-3);
     }
     .fingerspell-stage {
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 0.75rem;
-      width: 160px;
-      height: 190px;
-      transition: opacity 0.22s cubic-bezier(0.34,1.56,0.64,1), transform 0.22s cubic-bezier(0.34,1.56,0.64,1);
+      gap: var(--s-1);
+      transition: opacity 0.22s var(--spring), transform 0.22s var(--spring);
     }
     .fingerspell-stage.is-fading {
       opacity: 0;
-      transform: scale(0.9) translateY(6px);
+      transform: scale(0.92) translateY(6px);
     }
     .fingerspell-frame {
-      width: 132px;
-      height: 132px;
-      background: var(--c-text);
-      border-radius: 12px;
+      width: 180px;
+      height: 200px;
+      background: var(--marigold-soft);
+      border-radius: 14px;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 0.5rem;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+      padding: var(--s-3);
     }
-    .fingerspell-img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .fingerspell-img { width: 100%; height: 100%; object-fit: contain; display: block; mix-blend-mode: multiply; }
     .fingerspell-letter {
-      font-family: 'Playfair Display', serif;
-      font-size: 2.4rem;
-      font-weight: 900;
-      letter-spacing: -0.02em;
-      color: var(--c-rose);
+      font-family: var(--display);
+      font-size: 2.6rem;
+      line-height: 1;
     }
-    .fingerspell-toggle {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      background: rgba(232,80,122,0.12);
-      color: var(--c-rose);
-      border: 1px solid rgba(232,80,122,0.25);
-      font-weight: 600;
-      font-size: 0.85rem;
-      padding: 0.6rem 1.3rem;
-      border-radius: 100px;
-      cursor: pointer;
-      transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1), background 0.2s ease, box-shadow 0.2s ease;
-    }
-    .fingerspell-toggle:hover {
-      background: rgba(232,80,122,0.22);
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(232,80,122,0.2);
-    }
-    .fingerspell-toggle:focus-visible { outline: 2px solid var(--c-amber); outline-offset: 4px; }
-    .fingerspell-toggle:active { transform: translateY(0); }
     .fingerspell-toggle svg { width: 16px; height: 16px; }
     .fingerspell-toggle .icon-play { display: none; }
     .fingerspell-toggle.is-paused .icon-pause { display: none; }
     .fingerspell-toggle.is-paused .icon-play { display: block; }
+    .fingerspell figcaption {
+      margin-top: var(--s-3);
+      padding-top: var(--s-2);
+      border-top: 1px solid rgba(26,34,56,0.1);
+      color: var(--slate);
+      font-size: 0.9rem;
+    }
 
-    /* ── Deaf Schools Map ── */
-    .schools-map {
-      width: 100%;
-      height: 480px;
-      border-radius: 16px;
-      overflow: hidden;
-      border: 1px solid rgba(232,80,122,0.2);
-      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
-      background: var(--c-elevated);
+    /* ── Sections ── */
+    .section { padding: var(--s-6) 0; scroll-margin-top: 68px; }
+    .section h2,
+    .contact h2,
+    .why h2 {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      margin: 0 0 var(--s-2);
     }
-    .schools-map .leaflet-popup-content-wrapper {
-      background: var(--c-elevated);
-      color: var(--c-text);
-      border-radius: 10px;
+    .section-intro {
+      color: var(--slate);
+      max-width: 56ch;
+      margin: 0 0 var(--s-5);
     }
-    .schools-map .leaflet-popup-tip { background: var(--c-elevated); }
-    .schools-map .leaflet-popup-content { font-family: 'Inter', sans-serif; font-size: 0.85rem; margin: 0.75rem 1rem; }
-    .schools-map .leaflet-popup-content strong { color: var(--c-rose); }
-    .schools-map .leaflet-popup-content a { color: var(--c-teal); font-weight: 600; }
-    .schools-map .leaflet-popup-content em { color: var(--c-muted); font-style: normal; }
-    .schools-map .leaflet-tooltip.school-tooltip {
-      background: var(--c-elevated);
-      color: var(--c-text);
-      border: 1px solid rgba(232,80,122,0.3);
+    .credit { color: var(--slate); font-size: 0.9rem; margin: var(--s-2) 0 0; }
+
+    /* Why learn ASL: inverted panel */
+    .why {
+      background: var(--marigold-soft);
+      border-radius: 24px;
+      padding: var(--s-5) var(--s-3);
+      box-shadow: var(--shadow-elevated);
+      display: grid;
+      gap: var(--s-4);
+      scroll-margin-top: 96px;
+    }
+    @media (min-width: 768px) { .why { padding: var(--s-6); } }
+    @media (min-width: 900px) { .why { grid-template-columns: 1.1fr 0.9fr; gap: var(--s-6); align-items: start; } }
+    .why p { color: var(--slate); margin: 0; max-width: 52ch; }
+    .why ul { list-style: none; margin: 0 0 var(--s-4); padding: 0; }
+    .why li {
+      position: relative;
+      padding: 0.6rem 0 0.6rem 1.6rem;
+      border-top: 1px solid rgba(26,34,56,0.1);
+    }
+    .why li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 1.2rem;
+      width: 0.6rem;
+      height: 0.6rem;
+      border-radius: 2px;
+      background: var(--marigold);
+    }
+
+    /* Resources for parents */
+    .note {
+      background: var(--marigold-soft);
+      border-left: 4px solid var(--marigold);
+      border-radius: 0 14px 14px 0;
+      padding: var(--s-3);
+      max-width: 72ch;
+      margin: 0 0 var(--s-5);
+    }
+    .note p { margin: 0; }
+    .note.teal { background: var(--teal-soft); border-left-color: var(--teal); margin: var(--s-5) 0 0; }
+
+    .resource-cols {
+      display: grid;
+      gap: var(--s-4);
+      margin-bottom: var(--s-4);
+    }
+    @media (min-width: 900px) { .resource-cols { grid-template-columns: 1fr 1fr; } }
+
+    .panel {
+      background: var(--paper);
+      border-radius: 20px;
+      padding: var(--s-4);
+      box-shadow: var(--shadow-elevated);
+    }
+    .panel h3 {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 1.45rem;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      margin: 0 0 var(--s-2);
+    }
+    .panel > p { color: var(--slate); margin: 0 0 var(--s-2); }
+
+    .resources { list-style: none; margin: 0; padding: 0; }
+    .resources li { padding: var(--s-2) 0; border-top: 1px solid rgba(26,34,56,0.1); }
+    .resources li:last-child { padding-bottom: 0; }
+    .resource-name {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--s-1);
+      font-weight: 700;
+      margin: 0;
+    }
+    .resource-url { display: inline-block; font-size: 0.95rem; margin: 0.15rem 0 0.35rem; }
+    .resource-desc { color: var(--slate); margin: 0; font-size: 0.98rem; }
+    .badge {
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: var(--teal-soft);
+      color: var(--teal);
+      padding: 0.1rem 0.6rem;
+      border-radius: 100px;
+    }
+
+    .bullets { list-style: none; margin: 0; padding: 0; }
+    .bullets li { position: relative; padding: 0.6rem 0 0.6rem 1.6rem; border-top: 1px solid rgba(26,34,56,0.1); }
+    .bullets li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 1.2rem;
+      width: 0.6rem;
+      height: 0.6rem;
+      border-radius: 2px;
+      background: var(--marigold);
+    }
+
+    .timeline { list-style: none; margin: 0 0 var(--s-3); padding: 0; }
+    .timeline li { display: flex; gap: var(--s-2); align-items: baseline; padding: var(--s-1) 0; }
+    .timeline .when {
+      flex-shrink: 0;
+      font-weight: 700;
+      font-size: 0.9rem;
+      background: var(--marigold-soft);
+      color: var(--marigold-deep);
+      padding: 0.1rem 0.6rem;
       border-radius: 6px;
-      font-family: 'Inter', sans-serif;
-      font-size: 0.78rem;
-      font-weight: 600;
-      padding: 0.35rem 0.65rem;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.4);
     }
-    .schools-map .leaflet-tooltip.school-tooltip::before { border-top-color: rgba(232,80,122,0.3); }
-    .schools-map .leaflet-control-attribution {
-      background: rgba(7,9,26,0.7) !important;
-      color: var(--c-muted) !important;
-    }
-    .schools-map .leaflet-control-attribution a { color: var(--c-rose) !important; }
-    .schools-map .leaflet-control-zoom a {
-      background: var(--c-elevated) !important;
-      color: var(--c-text) !important;
-      border-color: rgba(255,255,255,0.15) !important;
-    }
-    .school-marker {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: var(--c-rose);
-      border: 2px solid var(--c-text);
-      box-shadow: 0 0 0 3px rgba(232,80,122,0.25);
-    }
+    .timeline p { margin: 0; color: var(--slate); }
 
-    .schools-list {
-      list-style: none;
-      margin: 1.5rem 0 0;
-      padding: 0;
-      columns: 3;
-      column-gap: 2rem;
-    }
-    .schools-list li {
-      break-inside: avoid;
-      margin-bottom: 0.9rem;
-      font-size: 0.85rem;
-      line-height: 1.55;
-    }
-    .schools-list .school-name {
-      display: block;
-      color: var(--c-text);
-      font-weight: 600;
-      text-decoration: none;
-      transition: color 0.2s ease;
-    }
-    .schools-list a.school-name:hover { color: var(--c-rose); text-decoration: underline; }
-    .schools-list a.school-name:focus-visible { outline: 2px solid var(--c-amber); outline-offset: 2px; border-radius: 2px; }
-    .schools-list .school-name-plain { opacity: 0.85; }
-    .schools-list .school-city { color: var(--c-muted); }
-
-    /* ── Video Library ── */
+    /* Video */
     .video-embed {
       position: relative;
       width: 100%;
       max-width: 900px;
       aspect-ratio: 16 / 9;
-      border-radius: 16px;
-      overflow: hidden;
-      border: 1px solid rgba(232,80,122,0.2);
-      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
-      background: var(--c-elevated);
-    }
-    .video-embed iframe {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      border: 0;
-    }
-
-    /* ── Why Us ── */
-    .why-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 1.5rem;
-      margin-top: 3.5rem;
-    }
-
-    .why-card {
-      background: var(--c-surface);
-      border: 1px solid rgba(255,255,255,0.06);
       border-radius: 20px;
-      padding: 2rem;
-      transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.25s ease;
+      overflow: hidden;
+      box-shadow: var(--shadow-float);
+      background: var(--ink);
     }
-    .why-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 16px 40px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.1);
+    .video-embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+    /* Schools map */
+    .schools-map {
+      width: 100%;
+      height: 480px;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: var(--shadow-elevated);
+      background: var(--paper);
+    }
+    @media (max-width: 768px) { .schools-map { height: 380px; } }
+    .schools-map .leaflet-popup-content-wrapper {
+      background: var(--paper);
+      color: var(--ink);
+      border-radius: 10px;
+      box-shadow: var(--shadow-float);
+    }
+    .schools-map .leaflet-popup-tip { background: var(--paper); }
+    .schools-map .leaflet-popup-content { font-family: var(--body); font-size: 0.95rem; line-height: 1.5; margin: 0.75rem 1rem; }
+    .schools-map .leaflet-popup-content a { color: var(--teal); font-weight: 700; }
+    .schools-map .leaflet-popup-content em { color: var(--slate); font-style: normal; }
+    .schools-map .leaflet-tooltip.school-tooltip {
+      background: var(--ink);
+      color: var(--chalk);
+      border: 0;
+      border-radius: 6px;
+      font-family: var(--body);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 0.3rem 0.65rem;
+      box-shadow: var(--shadow-float);
+    }
+    .schools-map .leaflet-tooltip.school-tooltip::before { border-top-color: var(--ink); }
+    .schools-map .leaflet-control-zoom a { color: var(--ink); }
+    .school-marker {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--marigold);
+      border: 2px solid var(--ink);
+      box-shadow: 0 0 0 3px rgba(242,179,61,0.35);
     }
 
-    .why-icon {
-      font-size: 2rem;
-      margin-bottom: 1rem;
-      display: block;
-      filter: drop-shadow(0 2px 8px rgba(232,80,122,0.25));
+    .schools-list {
+      list-style: none;
+      margin: var(--s-4) 0 0;
+      padding: 0;
+      columns: 1;
+      column-gap: var(--s-4);
     }
-    .why-title {
-      font-family: 'Playfair Display', serif;
-      font-size: 1.15rem;
-      font-weight: 700;
-      margin: 0 0 0.5rem;
-      letter-spacing: -0.02em;
-    }
-    .why-desc {
-      color: var(--c-muted);
-      font-size: 0.875rem;
-      line-height: 1.7;
+    @media (min-width: 600px) { .schools-list { columns: 2; } }
+    @media (min-width: 900px) { .schools-list { columns: 3; } }
+    .schools-list li { break-inside: avoid; margin-bottom: var(--s-2); font-size: 0.95rem; line-height: 1.5; }
+    .schools-list .school-name { display: block; font-weight: 700; color: var(--ink); text-decoration: none; }
+    .schools-list a.school-name { color: var(--teal); }
+    .schools-list a.school-name:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+    .schools-list a.school-name:active { opacity: 0.7; }
+    .schools-list .school-city { color: var(--slate); }
+    .fine-print { color: var(--slate); font-size: 0.92rem; max-width: 72ch; margin: var(--s-3) 0 0; }
+
+    /* Principles */
+    .rule-list {
+      display: grid;
+      gap: var(--s-4) var(--s-5);
+      list-style: none;
       margin: 0;
+      padding: 0;
     }
+    @media (min-width: 700px) { .rule-list { grid-template-columns: 1fr 1fr; } }
+    .rule-list li { border-top: 2px solid var(--ink); padding-top: var(--s-2); }
+    .rule-list h3 {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 1.35rem;
+      letter-spacing: -0.01em;
+      margin: 0 0 var(--s-1);
+    }
+    .rule-list p { color: var(--slate); margin: 0; max-width: 46ch; }
 
-    /* ── Contact CTA ── */
-    .contact-band {
-      background: var(--c-surface);
-      border-top: 1px solid rgba(255,255,255,0.06);
+    /* Contact */
+    .contact {
+      background: var(--marigold-soft);
+      border-radius: 28px;
+      padding: var(--s-5) var(--s-3);
+      margin-bottom: var(--s-7);
     }
-    .contact-inner {
-      max-width: 800px;
-      margin: 0 auto;
-      padding: 6rem 2rem;
-      text-align: center;
-    }
-    .contact-title {
-      font-family: 'Playfair Display', serif;
-      font-size: clamp(2rem, 4vw, 3rem);
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      margin: 0 0 1rem;
-    }
-    .contact-sub {
-      color: var(--c-muted);
-      font-size: 1.05rem;
-      margin: 0 auto 3rem;
-      max-width: 480px;
-    }
+    @media (min-width: 768px) { .contact { padding: var(--s-6); } }
+    .contact p { color: var(--slate); max-width: 48ch; margin: 0 0 var(--s-4); }
     .contact-email {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.6rem;
-      color: var(--c-rose);
-      font-weight: 600;
-      font-size: 1.1rem;
-      text-decoration: none;
-      padding: 1rem 2.5rem;
-      border: 1px solid rgba(232,80,122,0.3);
-      border-radius: 100px;
-      background: rgba(232,80,122,0.06);
-      transition: transform 0.22s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.22s ease, background 0.2s ease;
+      display: inline-block;
+      font-family: var(--display);
+      font-size: clamp(1.25rem, 4.2vw, 2.4rem);
+      letter-spacing: -0.02em;
+      color: var(--teal);
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 8px;
+      overflow-wrap: anywhere;
+      transition: transform 0.22s var(--spring);
     }
-    .contact-email:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 8px 32px rgba(232,80,122,0.25);
-      background: rgba(232,80,122,0.12);
-    }
-    .contact-email:focus-visible { outline: 2px solid var(--c-amber); outline-offset: 4px; }
+    .contact-email:hover { color: var(--ink); transform: translateY(-2px); }
     .contact-email:active { transform: translateY(0); }
 
-    /* ── Footer ── */
-    footer {
-      background: var(--c-bg);
-      border-top: 1px solid rgba(255,255,255,0.05);
-    }
+    /* Footer */
+    footer { border-top: 1px solid rgba(26,34,56,0.1); }
     .footer-inner {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 2.5rem 2rem;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
+      gap: var(--s-2);
+      padding-top: var(--s-4);
+      padding-bottom: var(--s-4);
+      font-size: 0.9rem;
+      color: var(--slate);
     }
-    .footer-copy {
-      color: var(--c-muted);
-      font-size: 0.8rem;
-    }
-    .footer-links { display: flex; gap: 2rem; }
-    .footer-links a {
-      color: var(--c-muted);
-      text-decoration: none;
-      font-size: 0.8rem;
-      transition: color 0.2s ease;
-    }
-    .footer-links a:hover { color: var(--c-text); }
-    .footer-links a:focus-visible { outline: 2px solid var(--c-rose); outline-offset: 3px; border-radius: 2px; }
+    .footer-inner p { margin: 0; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: var(--s-3); }
+    .footer-links a { text-decoration: none; font-weight: 700; }
+    .footer-links a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+    .footer-links a:active { color: var(--teal); }
 
-    /* ── Divider line ── */
-    .divider {
-      width: 60px;
-      height: 3px;
-      border-radius: 100px;
-      margin-bottom: 1.5rem;
-      background: linear-gradient(90deg, var(--c-rose), transparent);
-    }
-
-    /* ── Responsive ── */
-    @media (max-width: 768px) {
-      .asl-inner { grid-template-columns: 1fr; }
-      .nav-cta { display: none; }
+    /* ── Mobile nav (7 links, so it collapses earlier) ── */
+    @media (max-width: 1080px) {
+      .nav-email { display: none; }
       .nav-toggle { display: inline-flex; }
       .nav-links {
         position: absolute;
@@ -676,18 +563,17 @@
         left: 0;
         right: 0;
         flex-direction: column;
-        align-items: stretch;
         gap: 0;
-        background: rgba(7,9,26,0.98);
-        backdrop-filter: blur(16px) saturate(180%);
-        border-bottom: 1px solid rgba(255,255,255,0.08);
-        padding: 0.5rem 2rem 1.25rem;
         margin: 0;
+        padding: var(--s-1) var(--s-3) var(--s-3);
+        background: var(--chalk);
+        border-bottom: 1px solid rgba(26,34,56,0.1);
+        box-shadow: 0 24px 32px -24px rgba(26,34,56,0.3);
         opacity: 0;
         transform: translateY(-8px);
         visibility: hidden;
         pointer-events: none;
-        transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.34,1.56,0.64,1);
+        transition: opacity 0.2s ease, transform 0.22s var(--spring);
       }
       .nav-links.is-open {
         opacity: 1;
@@ -695,29 +581,32 @@
         visibility: visible;
         pointer-events: auto;
       }
-      .nav-links li { width: 100%; }
       .nav-links a {
         display: block;
         padding: 0.85rem 0;
-        border-bottom: 1px solid rgba(255,255,255,0.06);
+        border-bottom: 1px solid rgba(26,34,56,0.08);
+        font-size: 1.05rem;
       }
       .nav-links li:last-child a { border-bottom: none; }
-      .schools-list { columns: 2; }
-      .schools-map { height: 380px; }
     }
-    @media (max-width: 480px) {
-      .schools-list { columns: 1; }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0s !important;
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
-<body class="bg-canvas">
+<body>
 
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
-  <!-- ── NAV ── -->
   <nav class="site-nav" aria-label="Main navigation">
-    <div class="nav-inner">
-      <a href="index.html" class="logo-text" aria-label="SiboSolutions home">SiboSolutions</a>
+    <div class="wrap nav-inner">
+      <a href="index.html" class="logo">SiboSolutions</a>
       <ul class="nav-links" id="nav-links" role="list">
         <li><a href="index.html">Home</a></li>
         <li><a href="#asl">Learn ASL</a></li>
@@ -727,7 +616,7 @@
         <li><a href="#about">About</a></li>
         <li><a href="#contact">Contact</a></li>
       </ul>
-      <a href="#contact" class="nav-cta">Get in Touch</a>
+      <a href="#contact" class="btn btn-line nav-email">Email us</a>
       <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
         <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
         <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -737,50 +626,17 @@
 
   <main id="main-content">
 
-  <!-- ── HERO ── -->
-  <header class="hero" role="banner">
-    <div class="hero-eyebrow" aria-hidden="true">
-      <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="4" fill="#E8507A"/></svg>
-      Human Solutions
-    </div>
-    <h1 class="hero-title">
-      Start Learning<br>
-      <span class="rose">American Sign Language</span>
-    </h1>
-    <p class="hero-sub">
-      Breaking down communication barriers through ASL education — tools, resources, and guidance for learners at every level.
-    </p>
-    <div class="hero-actions">
-      <a href="#asl-resources" class="btn-primary">Explore Resources</a>
-      <a href="#contact" class="btn-secondary">Get in Touch</a>
-    </div>
-  </header>
-
-  <!-- ── ASL SPOTLIGHT ── -->
-  <div class="asl-section" id="asl">
-    <div class="asl-inner">
-      <div class="asl-content">
-        <div class="section-label" style="color: var(--c-rose);">Human Solutions Spotlight</div>
-        <div class="divider"></div>
-        <h2 class="section-title">Why Learn ASL?</h2>
-        <p style="color: var(--c-muted); font-size: 1rem; line-height: 1.8; margin-bottom: 1.75rem;">
-          ASL is the primary language of the Deaf community in the United States — rich, expressive, and deeply meaningful. Whether you're learning to connect with a loved one, advance professionally, or simply broaden your world, SiboSolutions has the tools to get you started.
-        </p>
-        <ul class="feature-list">
-          <li><span class="dot" aria-hidden="true"></span>Visual, hands-on learning approaches</li>
-          <li><span class="dot" aria-hidden="true"></span>Cultural context alongside language skills</li>
-          <li><span class="dot" aria-hidden="true"></span>Resources for all ages and skill levels</li>
-          <li><span class="dot" aria-hidden="true"></span>Built with Deaf community input</li>
-        </ul>
-        <a href="#contact" class="card-cta" style="display: inline-flex;">
-          Start Your ASL Journey
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </a>
+    <div class="wrap hero">
+      <div>
+        <h1>Start learning American Sign Language.</h1>
+        <p class="hero-sub">Tools, resources and guidance for learners at every level, including parents whose baby didn't pass a newborn hearing screening.</p>
+        <div class="hero-actions">
+          <a href="#asl-resources" class="btn btn-marigold">Explore resources</a>
+          <a href="#contact" class="btn btn-line">Email us</a>
+        </div>
       </div>
 
-      <!-- ASL Alphabet Carousel -->
-      <div>
-        <p style="font-size:0.72rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--c-rose);font-weight:700;margin-bottom:1rem;">ASL Fingerspelling Alphabet</p>
+      <figure class="fingerspell">
         <div class="fingerspell-carousel">
           <p class="sr-only">Animated illustration cycling through the ASL fingerspelling alphabet from A to Z, one letter at a time. Use the button below to pause or resume the animation.</p>
           <div class="fingerspell-stage" aria-hidden="true">
@@ -789,252 +645,201 @@
             </div>
             <div class="fingerspell-letter">A</div>
           </div>
-          <button type="button" class="fingerspell-toggle">
+          <button type="button" class="btn btn-line btn-small fingerspell-toggle">
             <svg class="icon-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
             <svg class="icon-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l14 8-14 8V4z"/></svg>
             <span class="fingerspell-toggle-label">Pause animation</span>
           </button>
         </div>
-        <p style="color:var(--c-muted);font-size:0.75rem;margin-top:0.75rem;line-height:1.6;">
-          Letter illustrations courtesy of <a href="https://commons.wikimedia.org/wiki/Category:ASL_letters" target="_blank" rel="noopener" style="color:var(--c-rose);text-decoration:none;">Wikimedia Commons<span class="sr-only"> (opens in a new tab)</span></a> (wpclipart.com) — public domain.
-        </p>
-      </div>
-    </div>
-  </div>
-
-  <!-- ── ASL RESOURCES FOR PARENTS ── -->
-  <section id="asl-resources" aria-labelledby="asl-resources-heading" style="max-width:1200px;margin:0 auto;padding:6rem 2rem;">
-
-    <div class="section-label" style="color:var(--c-rose);">Human Solutions</div>
-    <h2 class="section-title" id="asl-resources-heading" style="margin-bottom:0.75rem">ASL Resources for Parents<br>After a Failed Newborn Hearing Test</h2>
-
-    <!-- Important callout -->
-    <div style="background:rgba(232,80,122,0.08);border:1px solid rgba(232,80,122,0.25);border-radius:16px;padding:1.25rem 1.5rem;margin-bottom:3rem;max-width:820px;">
-      <p style="margin:0;font-size:0.95rem;line-height:1.75;color:var(--c-text);">
-        <span style="color:var(--c-rose);font-weight:700;">Important:</span> A failed newborn hearing screen is not a definitive diagnosis — many babies pass their follow-up test. However, it is smart to start learning about ASL now, regardless of the outcome. Beginning early opens a door of communication with your child no matter what the follow-up results show.
-      </p>
+        <figcaption>The fingerspelling alphabet, A to Z. Illustrations from <a class="text-link" href="https://commons.wikimedia.org/wiki/Category:ASL_letters" target="_blank" rel="noopener">Wikimedia Commons<span class="sr-only"> (opens in a new tab)</span></a> (wpclipart.com), public domain.</figcaption>
+      </figure>
     </div>
 
-    <!-- Two-column grid: Orgs + Learn ASL -->
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:2rem;margin-bottom:3rem;">
+    <div class="wrap">
+      <section class="why" id="asl" aria-labelledby="why-heading">
+        <div>
+          <h2 id="why-heading">Why learn ASL?</h2>
+          <p>ASL is the primary language of the Deaf community in the United States: rich, expressive and deeply meaningful. Whether you're learning to connect with a loved one, grow professionally or simply broaden your world, SiboSolutions has the tools to get you started.</p>
+        </div>
+        <div>
+          <ul>
+            <li>Visual, hands-on ways to learn</li>
+            <li>Cultural context alongside language skills</li>
+            <li>Resources for all ages and skill levels</li>
+            <li>Built with Deaf community input</li>
+          </ul>
+          <a href="#contact" class="btn btn-marigold">Start learning with us</a>
+        </div>
+      </section>
+    </div>
 
-      <!-- First Steps & Support Organizations -->
-      <div>
-        <p style="font-size:0.72rem;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:var(--c-rose);margin:0 0 1.25rem;">First Steps &amp; Support Organizations</p>
-        <div style="display:flex;flex-direction:column;gap:1rem;">
+    <section class="section" id="asl-resources" aria-labelledby="asl-resources-heading">
+      <div class="wrap">
+        <h2 id="asl-resources-heading">ASL resources for parents after a failed newborn hearing test</h2>
 
-          <div style="background:var(--c-surface);border:1px solid rgba(255,255,255,0.07);border-radius:16px;padding:1.25rem 1.5rem;">
-            <p style="margin:0 0 0.25rem;font-weight:700;font-size:0.95rem;color:var(--c-text);">Hands &amp; Voices</p>
-            <a href="https://handsandvoices.org" target="_blank" rel="noopener" style="font-size:0.8rem;color:var(--c-teal);text-decoration:none;display:block;margin-bottom:0.5rem;">handsandvoices.org<span class="sr-only"> (opens in a new tab)</span></a>
-            <p style="margin:0;font-size:0.85rem;color:var(--c-muted);line-height:1.65;">A nationwide, parent-driven nonprofit supporting families of children who are deaf or hard of hearing. Non-biased about communication choices — supports families who sign, use spoken language, or both.</p>
+        <div class="note">
+          <p><strong>Important:</strong> A failed newborn hearing screen is not a definitive diagnosis, and many babies pass their follow-up test. Still, it's smart to start learning about ASL now, whatever the outcome. Beginning early opens a door to communication with your child no matter what the follow-up results show.</p>
+        </div>
+
+        <div class="resource-cols">
+          <div class="panel">
+            <h3>First steps and support organizations</h3>
+            <ul class="resources">
+              <li>
+                <p class="resource-name">Hands &amp; Voices</p>
+                <a class="text-link resource-url" href="https://handsandvoices.org" target="_blank" rel="noopener">handsandvoices.org<span class="sr-only"> (opens in a new tab)</span></a>
+                <p class="resource-desc">A nationwide, parent-driven nonprofit supporting families of children who are deaf or hard of hearing. Non-biased about communication choices: it supports families who sign, use spoken language, or both.</p>
+              </li>
+              <li>
+                <p class="resource-name">My Deaf Child</p>
+                <a class="text-link resource-url" href="https://mydeafchild.org" target="_blank" rel="noopener">mydeafchild.org<span class="sr-only"> (opens in a new tab)</span></a>
+                <p class="resource-desc">Created by a parent of a deaf child, this site helps families get answers, find resources and connect with a community that understands their needs.</p>
+              </li>
+              <li>
+                <p class="resource-name">American Society for Deaf Children (ASDC)</p>
+                <a class="text-link resource-url" href="https://deafchildren.org" target="_blank" rel="noopener">deafchildren.org<span class="sr-only"> (opens in a new tab)</span></a>
+                <p class="resource-desc">Offers ASL classes at beginner, intermediate and advanced levels, plus deaf mentor programs and ASL stories for families. Resources available in English and Spanish.</p>
+              </li>
+              <li>
+                <p class="resource-name">National Association of the Deaf (NAD)</p>
+                <a class="text-link resource-url" href="https://nad.org" target="_blank" rel="noopener">nad.org<span class="sr-only"> (opens in a new tab)</span></a>
+                <p class="resource-desc">If your child is identified as deaf or hard of hearing, you can request ASL instruction through your child's early intervention system, which is designed to support families in this way.</p>
+              </li>
+            </ul>
           </div>
 
-          <div style="background:var(--c-surface);border:1px solid rgba(255,255,255,0.07);border-radius:16px;padding:1.25rem 1.5rem;">
-            <p style="margin:0 0 0.25rem;font-weight:700;font-size:0.95rem;color:var(--c-text);">My Deaf Child</p>
-            <a href="https://mydeafchild.org" target="_blank" rel="noopener" style="font-size:0.8rem;color:var(--c-teal);text-decoration:none;display:block;margin-bottom:0.5rem;">mydeafchild.org<span class="sr-only"> (opens in a new tab)</span></a>
-            <p style="margin:0;font-size:0.85rem;color:var(--c-muted);line-height:1.65;">Created by a parent of a deaf child, this site helps families get answers, access resources, and connect with a community that understands their needs.</p>
+          <div class="panel">
+            <h3>Learn ASL: free and low-cost options</h3>
+            <ul class="resources">
+              <li>
+                <p class="resource-name">Sign It! ASL <span class="badge">Free</span></p>
+                <a class="text-link resource-url" href="https://mydeafchild.org/learn-asl" target="_blank" rel="noopener">mydeafchild.org/learn-asl<span class="sr-only"> (opens in a new tab)</span></a>
+                <p class="resource-desc">Online, self-paced ASL course for parents. Free to parents of children 36 months or younger who qualify. Covers conversational ASL, grammar, syntax and Deaf culture.</p>
+              </li>
+              <li>
+                <p class="resource-name">ASL Connect, Gallaudet University <span class="badge">Free</span></p>
+                <a class="text-link resource-url" href="https://aslconnect.gallaudet.edu" target="_blank" rel="noopener">aslconnect.gallaudet.edu<span class="sr-only"> (opens in a new tab)</span></a>
+                <p class="resource-desc">Free online ASL and Deaf Studies resources from Gallaudet University, one of the world's leading universities for the Deaf community.</p>
+              </li>
+              <li>
+                <p class="resource-name">ASL Deafined</p>
+                <a class="text-link resource-url" href="https://asldeafined.com" target="_blank" rel="noopener">asldeafined.com<span class="sr-only"> (opens in a new tab)</span></a>
+                <p class="resource-desc">Subscription site with ASL video lessons taught entirely by Deaf professionals. Designed for parents of deaf children and anyone who wants to learn ASL.</p>
+              </li>
+              <li>
+                <p class="resource-name">Start ASL and Sign Language 101 <span class="badge">Free</span></p>
+                <p class="resource-desc" style="margin: 0.15rem 0 0.35rem;">start-asl.com and signlanguage101.com</p>
+                <p class="resource-desc">Free beginner ASL lessons online, good starting points before committing to a structured course. YouTube also has many free channels for beginners and parents.</p>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="resource-cols">
+          <div class="panel">
+            <h3>ASL for babies and toddlers</h3>
+            <p>You can start teaching your baby ASL while you're still learning it yourself. Babies can learn ASL as a first language. Helpful apps for early communication:</p>
+            <ul class="bullets">
+              <li><strong>Smart Hands:</strong> an ASL dictionary app for teaching babies and toddlers basic signs</li>
+              <li><strong>Signed Stories:</strong> videos of children's books read in sign language</li>
+              <li><strong>VL2 Storybook Apps:</strong> bilingual in ASL and English, and richly visual for young children</li>
+            </ul>
           </div>
 
-          <div style="background:var(--c-surface);border:1px solid rgba(255,255,255,0.07);border-radius:16px;padding:1.25rem 1.5rem;">
-            <p style="margin:0 0 0.25rem;font-weight:700;font-size:0.95rem;color:var(--c-text);">American Society for Deaf Children (ASDC)</p>
-            <a href="https://deafchildren.org" target="_blank" rel="noopener" style="font-size:0.8rem;color:var(--c-teal);text-decoration:none;display:block;margin-bottom:0.5rem;">deafchildren.org<span class="sr-only"> (opens in a new tab)</span></a>
-            <p style="margin:0;font-size:0.85rem;color:var(--c-muted);line-height:1.65;">Offers ASL classes at beginner, intermediate, and advanced levels, plus deaf mentor programs and ASL stories for families. Resources available in English and Spanish.</p>
+          <div class="panel">
+            <h3>Next steps after a failed screening</h3>
+            <ol class="timeline">
+              <li><span class="when">By 3 months</span><p>Babies who don't pass the first screening should have a complete hearing test.</p></li>
+              <li><span class="when">By 6 months</span><p>Babies confirmed with hearing loss should begin intervention services.</p></li>
+            </ol>
+            <ul class="bullets">
+              <li><a class="text-link" href="https://ehdi-pals.org" target="_blank" rel="noopener">EHDI-PALS<span class="sr-only"> (opens in a new tab)</span></a>: find pediatric audiologists near you</li>
+              <li><a class="text-link" href="https://cdc.gov/hearing-loss-children-guide" target="_blank" rel="noopener">CDC Parent Guide<span class="sr-only"> (opens in a new tab)</span></a>: language, support groups and intervention</li>
+              <li><a class="text-link" href="https://babyhearing.org" target="_blank" rel="noopener">My Baby's Hearing<span class="sr-only"> (opens in a new tab)</span></a>: a step-by-step guide after a failed screening</li>
+              <li>Your <strong>state's Early Intervention program</strong> is free for every family. Ask your pediatrician for a referral; you can request ASL instruction through it.</li>
+            </ul>
           </div>
+        </div>
 
-          <div style="background:var(--c-surface);border:1px solid rgba(255,255,255,0.07);border-radius:16px;padding:1.25rem 1.5rem;">
-            <p style="margin:0 0 0.25rem;font-weight:700;font-size:0.95rem;color:var(--c-text);">National Association of the Deaf (NAD)</p>
-            <a href="https://nad.org" target="_blank" rel="noopener" style="font-size:0.8rem;color:var(--c-teal);text-decoration:none;display:block;margin-bottom:0.5rem;">nad.org<span class="sr-only"> (opens in a new tab)</span></a>
-            <p style="margin:0;font-size:0.85rem;color:var(--c-muted);line-height:1.65;">If your child is identified as deaf or hard of hearing, you can request ASL instruction through your child's early intervention system — specifically designed to support families in this way.</p>
-          </div>
-
+        <div class="note teal">
+          <p>Children whose families give them rich language exposure at home, whether English, Spanish, ASL or another language, are more likely to reach age-appropriate language and literacy milestones. <strong>Learning even a few basic signs now puts you ahead</strong> and shows your child you're ready to meet them where they are.</p>
         </div>
       </div>
+    </section>
 
-      <!-- Learn ASL -->
-      <div>
-        <p style="font-size:0.72rem;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:var(--c-rose);margin:0 0 1.25rem;">Learn ASL — Free &amp; Low-Cost Options</p>
-        <div style="display:flex;flex-direction:column;gap:1rem;">
-
-          <div style="background:var(--c-surface);border:1px solid rgba(255,255,255,0.07);border-radius:16px;padding:1.25rem 1.5rem;">
-            <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.25rem;">
-              <p style="margin:0;font-weight:700;font-size:0.95rem;color:var(--c-text);">Sign It! ASL</p>
-              <span style="font-size:0.6rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;background:rgba(0,201,167,0.12);color:var(--c-teal);padding:0.15rem 0.55rem;border-radius:100px;">FREE</span>
-            </div>
-            <a href="https://mydeafchild.org/learn-asl" target="_blank" rel="noopener" style="font-size:0.8rem;color:var(--c-teal);text-decoration:none;display:block;margin-bottom:0.5rem;">mydeafchild.org/learn-asl<span class="sr-only"> (opens in a new tab)</span></a>
-            <p style="margin:0;font-size:0.85rem;color:var(--c-muted);line-height:1.65;">Online, self-paced ASL course for parents. Free to parents of children 36 months or younger who qualify. Covers conversational ASL, grammar, syntax, and Deaf culture.</p>
-          </div>
-
-          <div style="background:var(--c-surface);border:1px solid rgba(255,255,255,0.07);border-radius:16px;padding:1.25rem 1.5rem;">
-            <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.25rem;">
-              <p style="margin:0;font-weight:700;font-size:0.95rem;color:var(--c-text);">ASL Connect — Gallaudet University</p>
-              <span style="font-size:0.6rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;background:rgba(0,201,167,0.12);color:var(--c-teal);padding:0.15rem 0.55rem;border-radius:100px;">FREE</span>
-            </div>
-            <a href="https://aslconnect.gallaudet.edu" target="_blank" rel="noopener" style="font-size:0.8rem;color:var(--c-teal);text-decoration:none;display:block;margin-bottom:0.5rem;">aslconnect.gallaudet.edu<span class="sr-only"> (opens in a new tab)</span></a>
-            <p style="margin:0;font-size:0.85rem;color:var(--c-muted);line-height:1.65;">Free online ASL and Deaf Studies resources from Gallaudet University — one of the world's leading universities for the Deaf community.</p>
-          </div>
-
-          <div style="background:var(--c-surface);border:1px solid rgba(255,255,255,0.07);border-radius:16px;padding:1.25rem 1.5rem;">
-            <p style="margin:0 0 0.25rem;font-weight:700;font-size:0.95rem;color:var(--c-text);">ASL Deafined</p>
-            <a href="https://asldeafined.com" target="_blank" rel="noopener" style="font-size:0.8rem;color:var(--c-teal);text-decoration:none;display:block;margin-bottom:0.5rem;">asldeafined.com<span class="sr-only"> (opens in a new tab)</span></a>
-            <p style="margin:0;font-size:0.85rem;color:var(--c-muted);line-height:1.65;">Subscription-based site with ASL video lessons taught entirely by Deaf professionals. Designed for parents of deaf children and anyone wishing to learn ASL.</p>
-          </div>
-
-          <div style="background:var(--c-surface);border:1px solid rgba(255,255,255,0.07);border-radius:16px;padding:1.25rem 1.5rem;">
-            <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.25rem;">
-              <p style="margin:0;font-weight:700;font-size:0.95rem;color:var(--c-text);">Start ASL / Sign Language 101</p>
-              <span style="font-size:0.6rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;background:rgba(0,201,167,0.12);color:var(--c-teal);padding:0.15rem 0.55rem;border-radius:100px;">FREE</span>
-            </div>
-            <p style="font-size:0.8rem;color:var(--c-teal);margin:0 0 0.5rem;">start-asl.com &nbsp;·&nbsp; signlanguage101.com</p>
-            <p style="margin:0;font-size:0.85rem;color:var(--c-muted);line-height:1.65;">Free beginner ASL lessons online — great starting points before committing to a structured course. YouTube also has many free channels for beginners and parents.</p>
-          </div>
-
+    <section class="section" id="videos" aria-labelledby="videos-heading">
+      <div class="wrap">
+        <h2 id="videos-heading">ASL video lessons</h2>
+        <p class="section-intro">Learn from Bill Vicars, a respected ASL instructor and founder of Lifeprint / ASL University. Browse his library of lessons and vocabulary videos here.</p>
+        <div class="video-embed">
+          <iframe
+            src="https://www.youtube.com/embed/videoseries?list=UUvd8SHzSp07_U55qFI0-dDA&autoplay=1&mute=1"
+            title="Bill Vicars ASL video library on YouTube"
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen
+          ></iframe>
         </div>
+        <p class="credit">Videos courtesy of <a class="text-link" href="https://www.youtube.com/billvicars" target="_blank" rel="noopener">Bill Vicars<span class="sr-only"> (opens in a new tab)</span></a> on YouTube.</p>
       </div>
+    </section>
 
-    </div>
+    <section class="section" id="schools-map" aria-labelledby="schools-map-heading">
+      <div class="wrap">
+        <h2 id="schools-map-heading">Schools for the Deaf around the world</h2>
+        <p class="section-intro">Many U.S. states run a dedicated school for deaf and hard-of-hearing students, often free for residents, and dozens of countries have their own long-standing schools too. Explore the map or browse the full list below.</p>
 
-    <!-- ASL for Babies & Toddlers + Next Steps -->
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:2rem;margin-bottom:3rem;">
+        <p class="sr-only">An interactive world map with pins marking schools for the deaf follows. A complete text list of every school and its city is provided below the map.</p>
+        <div id="deaf-schools-map" class="schools-map"></div>
+        <p class="credit">Map tiles by <a class="text-link" href="https://www.esri.com" target="_blank" rel="noopener">Esri<span class="sr-only"> (opens in a new tab)</span></a>.</p>
 
-      <!-- Babies & Toddlers -->
-      <div style="background:var(--c-surface);border:1px solid rgba(255,255,255,0.07);border-radius:20px;padding:2rem;">
-        <p style="font-size:0.72rem;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:var(--c-rose);margin:0 0 0.75rem;">ASL for Babies &amp; Toddlers</p>
-        <p style="font-size:0.9rem;color:var(--c-muted);line-height:1.7;margin:0 0 1.25rem;">You can start teaching your baby ASL even while you're still learning it yourself — babies can begin learning ASL as a first language. Helpful apps for early communication:</p>
-        <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:0.75rem;">
-          <li style="display:flex;gap:0.75rem;align-items:flex-start;">
-            <span style="width:6px;height:6px;border-radius:50%;background:var(--c-rose);flex-shrink:0;margin-top:0.55rem;"></span>
-            <span style="font-size:0.875rem;color:var(--c-text);line-height:1.6;"><strong>Smart Hands</strong> — ASL dictionary app for teaching babies and toddlers basic signs</span>
+        <ul class="schools-list" id="schools-list" aria-label="Full list of schools for the deaf by country"></ul>
+
+        <p class="fine-print">The U.S. list favors long-standing, publicly operated state schools; the international list is a representative sample rather than an exhaustive count. Most schools link to a confirmed official website; a few don't have one we could find and are listed without a link. Neither list is guaranteed to be complete or current, since schools occasionally open, close or relocate. Please check details directly with a school before visiting or applying. See the <a class="text-link" href="https://en.wikipedia.org/wiki/Category:Schools_for_the_deaf_in_the_United_States" target="_blank" rel="noopener">Wikipedia category<span class="sr-only"> (opens in a new tab)</span></a> for a broader U.S. listing, including private and specialized programs.</p>
+      </div>
+    </section>
+
+    <section class="section" id="about" aria-labelledby="about-heading">
+      <div class="wrap">
+        <h2 id="about-heading">How we work</h2>
+        <p class="section-intro">Learning ASL starts with caring about connection, not checking a box.</p>
+        <ul class="rule-list" role="list">
+          <li>
+            <h3>Accessibility is built in</h3>
+            <p>It's central to how we work and to every resource we choose.</p>
           </li>
-          <li style="display:flex;gap:0.75rem;align-items:flex-start;">
-            <span style="width:6px;height:6px;border-radius:50%;background:var(--c-rose);flex-shrink:0;margin-top:0.55rem;"></span>
-            <span style="font-size:0.875rem;color:var(--c-text);line-height:1.6;"><strong>Signed Stories</strong> — Videos of children's books read in sign language</span>
+          <li>
+            <h3>We listen first</h3>
+            <p>Every resource is chosen around real needs, and we tailor our guidance to you.</p>
           </li>
-          <li style="display:flex;gap:0.75rem;align-items:flex-start;">
-            <span style="width:6px;height:6px;border-radius:50%;background:var(--c-rose);flex-shrink:0;margin-top:0.55rem;"></span>
-            <span style="font-size:0.875rem;color:var(--c-text);line-height:1.6;"><strong>VL2 Storybook Apps</strong> — Bilingual in ASL and English; richly visual for young children</span>
+          <li>
+            <h3>We respond quickly</h3>
+            <p>When you need answers, you'll hear back from us without a runaround.</p>
+          </li>
+          <li>
+            <h3>We keep learning</h3>
+            <p>Language evolves and community input matters. We stay current so families get up-to-date guidance.</p>
           </li>
         </ul>
       </div>
+    </section>
 
-      <!-- Next Steps -->
-      <div style="background:var(--c-surface);border:1px solid rgba(255,255,255,0.07);border-radius:20px;padding:2rem;">
-        <p style="font-size:0.72rem;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:var(--c-rose);margin:0 0 0.75rem;">Next Steps After a Failed Screening</p>
-        <div style="display:flex;gap:0.75rem;align-items:flex-start;margin-bottom:1rem;padding-bottom:1rem;border-bottom:1px solid rgba(255,255,255,0.06);">
-          <span style="font-size:0.75rem;font-weight:700;color:var(--c-rose);background:rgba(232,80,122,0.1);padding:0.2rem 0.5rem;border-radius:6px;flex-shrink:0;">3 mo</span>
-          <p style="margin:0;font-size:0.85rem;color:var(--c-muted);line-height:1.65;">All babies who don't pass the initial screening should have a complete hearing test before 3 months of age.</p>
-        </div>
-        <div style="display:flex;gap:0.75rem;align-items:flex-start;margin-bottom:1.25rem;">
-          <span style="font-size:0.75rem;font-weight:700;color:var(--c-rose);background:rgba(232,80,122,0.1);padding:0.2rem 0.5rem;border-radius:6px;flex-shrink:0;">6 mo</span>
-          <p style="margin:0;font-size:0.85rem;color:var(--c-muted);line-height:1.65;">All babies confirmed with hearing loss should begin intervention services before 6 months of age.</p>
-        </div>
-        <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:0.6rem;">
-          <li style="font-size:0.85rem;line-height:1.6;"><a href="https://ehdi-pals.org" target="_blank" rel="noopener" style="color:var(--c-teal);text-decoration:none;font-weight:600;">EHDI-PALS<span class="sr-only"> (opens in a new tab)</span></a> <span style="color:var(--c-muted);">— Find pediatric audiologists near you</span></li>
-          <li style="font-size:0.85rem;line-height:1.6;"><a href="https://cdc.gov/hearing-loss-children-guide" target="_blank" rel="noopener" style="color:var(--c-teal);text-decoration:none;font-weight:600;">CDC Parent Guide<span class="sr-only"> (opens in a new tab)</span></a> <span style="color:var(--c-muted);">— Language, support groups, and intervention</span></li>
-          <li style="font-size:0.85rem;line-height:1.6;"><a href="https://babyhearing.org" target="_blank" rel="noopener" style="color:var(--c-teal);text-decoration:none;font-weight:600;">My Baby's Hearing<span class="sr-only"> (opens in a new tab)</span></a> <span style="color:var(--c-muted);">— Step-by-step guide after a failed screening</span></li>
-          <li style="font-size:0.85rem;line-height:1.6;color:var(--c-muted);">Your <strong style="color:var(--c-text);">state's Early Intervention program</strong> — free for every family; ask your pediatrician for a referral. You can request ASL instruction through this program.</li>
-        </ul>
-      </div>
-
+    <div class="wrap">
+      <section class="contact" id="contact" aria-labelledby="contact-heading">
+        <h2 id="contact-heading">Tell us where you're starting from</h2>
+        <p>Whether you're a parent, a learner or just curious, email us and we'll help you find the right next step.</p>
+        <a href="mailto:sibosolutionsllc@gmail.com" class="contact-email">sibosolutionsllc@gmail.com</a>
+      </section>
     </div>
-
-    <!-- Closing reminder -->
-    <div style="background:rgba(0,201,167,0.06);border:1px solid rgba(0,201,167,0.18);border-radius:16px;padding:1.5rem 2rem;max-width:860px;">
-      <p style="margin:0;font-size:0.95rem;line-height:1.8;color:var(--c-text);">
-        Children whose families provide rich language exposure at home — whether English, Spanish, ASL, or another language — are more likely to reach age-appropriate language and literacy milestones. <strong>Starting to learn even a few basic signs now puts you ahead of the curve</strong> and shows your child that you are ready to meet them wherever they are.
-      </p>
-    </div>
-
-  </section>
-
-  <!-- ── ASL VIDEO LIBRARY ── -->
-  <section id="videos" aria-labelledby="videos-heading">
-    <div class="section-label" style="color: var(--c-rose);">Watch &amp; Learn</div>
-    <h2 class="section-title" id="videos-heading">ASL Video Lessons</h2>
-    <p class="section-desc">Learn directly from Bill Vicars, a respected ASL instructor and founder of Lifeprint / ASL University. Browse his library of lessons and vocabulary videos right here.</p>
-    <div class="video-embed">
-      <iframe
-        src="https://www.youtube.com/embed/videoseries?list=UUvd8SHzSp07_U55qFI0-dDA&autoplay=1&mute=1"
-        title="Bill Vicars ASL video library on YouTube"
-        loading="lazy"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        allowfullscreen
-      ></iframe>
-    </div>
-    <p style="color:var(--c-muted);font-size:0.75rem;margin-top:0.75rem;line-height:1.6;">
-      Videos courtesy of <a href="https://www.youtube.com/billvicars" target="_blank" rel="noopener" style="color:var(--c-rose);text-decoration:none;">Bill Vicars<span class="sr-only"> (opens in a new tab)</span></a> on YouTube.
-    </p>
-  </section>
-
-  <!-- ── DEAF SCHOOLS MAP ── -->
-  <section id="schools-map" aria-labelledby="schools-map-heading">
-    <h2 class="section-title" id="schools-map-heading">Schools for the Deaf<br>Around the World</h2>
-    <p class="section-desc">Many U.S. states operate a dedicated school for deaf and hard-of-hearing students, often free of charge for residents — and dozens of countries around the world have their own long-standing schools too. Explore the map or browse the full list below.</p>
-
-    <p class="sr-only">An interactive world map with pins marking schools for the deaf follows. A complete text list of every school and its city is provided below the map.</p>
-    <div id="deaf-schools-map" class="schools-map"></div>
-
-    <p style="color:var(--c-muted);font-size:0.75rem;margin-top:0.75rem;line-height:1.6;">
-      Map tiles by <a href="https://www.esri.com" target="_blank" rel="noopener" style="color:var(--c-rose);text-decoration:none;">Esri<span class="sr-only"> (opens in a new tab)</span></a>.
-    </p>
-
-    <ul class="schools-list" id="schools-list" aria-label="Full list of schools for the deaf by country"></ul>
-
-    <p style="color:var(--c-muted);font-size:0.8rem;margin-top:1.5rem;line-height:1.7;max-width:820px;">
-      The U.S. list favors long-standing, publicly operated state schools; the international list is a representative sample rather than an exhaustive count. Most schools link to a confirmed official website — a few don't have one we could find and are listed without a link. Neither list is guaranteed to be complete or fully current, since schools occasionally open, close, or relocate. Please verify details directly with a school before visiting or applying. See the <a href="https://en.wikipedia.org/wiki/Category:Schools_for_the_deaf_in_the_United_States" target="_blank" rel="noopener" style="color:var(--c-rose);text-decoration:none;">Wikipedia category<span class="sr-only"> (opens in a new tab)</span></a> for a broader U.S. listing, including private and specialized programs.
-    </p>
-  </section>
-
-  <!-- ── WHY US ── -->
-  <section id="about" aria-labelledby="about-heading">
-    <div class="section-label" style="color: var(--c-amber);">Why SiboSolutions</div>
-    <h2 class="section-title" id="about-heading">Built on Trust,<br>Driven by Purpose</h2>
-    <p class="section-desc">We believe learning ASL starts with genuinely caring about connection — not just checking a box.</p>
-    <div class="why-grid">
-      <div class="why-card">
-        <span class="why-icon" aria-hidden="true">🌐</span>
-        <h3 class="why-title">Inclusive by Design</h3>
-        <p class="why-desc">Accessibility isn't an afterthought — it's central to how we operate and the resources we curate.</p>
-      </div>
-      <div class="why-card">
-        <span class="why-icon" aria-hidden="true">🤝</span>
-        <h3 class="why-title">People-First</h3>
-        <p class="why-desc">Every resource is built around real human needs. We listen before we act, and we tailor everything to you.</p>
-      </div>
-      <div class="why-card">
-        <span class="why-icon" aria-hidden="true">⚡</span>
-        <h3 class="why-title">Fast &amp; Reliable</h3>
-        <p class="why-desc">Quick response times and dependable guidance. When you need answers, we're on it — no runaround, no delays.</p>
-      </div>
-      <div class="why-card">
-        <span class="why-icon" aria-hidden="true">🎓</span>
-        <h3 class="why-title">Always Learning</h3>
-        <p class="why-desc">Language evolves and community input matters. We stay current so families always get the most effective guidance available.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ── CONTACT CTA ── -->
-  <div class="contact-band" id="contact">
-    <div class="contact-inner">
-      <div class="section-label" style="color: var(--c-rose); text-align: center; margin-bottom: 1.2rem;">Get in Touch</div>
-      <h2 class="contact-title">Ready to Begin Your ASL Journey?</h2>
-      <p class="contact-sub">Whether you're a parent, a learner, or just curious, we're here and ready to help.</p>
-      <a href="mailto:sibosolutionsllc@gmail.com" class="contact-email" aria-label="Email SiboSolutions">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-        sibosolutionsllc@gmail.com
-      </a>
-    </div>
-  </div>
 
   </main>
 
-  <!-- ── FOOTER ── -->
-  <footer role="contentinfo">
-    <div class="footer-inner">
-      <p class="footer-copy">&copy; 2026 SiboSolutions LLC. All rights reserved.</p>
+  <footer>
+    <div class="wrap footer-inner">
+      <p>&copy; 2026 SiboSolutions LLC</p>
       <nav class="footer-links" aria-label="Footer navigation">
         <a href="index.html">Home</a>
-        <a href="tech-support.html">Tech Support</a>
+        <a href="tech-support.html">Tech support</a>
         <a href="#about">About</a>
         <a href="#contact">Contact</a>
       </nav>

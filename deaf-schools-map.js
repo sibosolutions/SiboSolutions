@@ -71,7 +71,7 @@
     // several other countries were researched but skipped when no live
     // school website could be confirmed (only historical/association pages).
     { name: 'Royal School for the Deaf Derby', city: 'Derby', lat: 52.916, lon: -1.474, url: 'https://www.rsdd.org.uk/', country: 'United Kingdom' },
-    { name: 'Sir James Whitney School for the Deaf', city: 'Belleville, Ontario', lat: 44.163, lon: -77.386, url: 'https://www.pdsbnet.ca/en/schools/sir-james-whitney', country: 'Canada' },
+    { name: 'Sir James Whitney School for the Deaf', city: 'Belleville, Ontario', lat: 44.163, lon: -77.386, country: 'Canada' },
     { name: 'Instituto Nacional de Educação de Surdos (INES)', city: 'Rio de Janeiro', lat: -22.935, lon: -43.187, url: 'https://www.ines.gov.br/', country: 'Brazil' },
     { name: 'Instituto Nacional para Sordos (INSOR)', city: 'Bogotá', lat: 4.711, lon: -74.072, url: 'https://www.insor.gov.co/home/', country: 'Colombia' },
     { name: 'Victorian College for the Deaf', city: 'Melbourne', lat: -37.839, lon: 144.981, url: 'https://www.vcd.vic.edu.au/', country: 'Australia' },
